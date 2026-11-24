@@ -187,7 +187,7 @@ fn main() {
                 // 与 base.css 的那条规则）。**不要再往这里加要前台的代码。**
             }
             let _ = std::io::stdout().flush();
-            // 输入法切换的自检：AI 点不了输入框，焦点那半只能人工点验；
+            // 输入法切换的自检：合成鼠标进不了输入框焦点，切换那半走人工；
             // 这条通路让「切得动、读得回、还原得回去」可以被自动化核一遍。
             //   起一次：VAULT_INPUT=switch ./Dreamanual\ 密码管理.app/Contents/MacOS/dreamanual-vault
             if std::env::var("VAULT_INPUT").as_deref() == Ok("switch") {

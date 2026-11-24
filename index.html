@@ -99,10 +99,9 @@
     <div class="field">
       <!-- type="text" + .pw-mask 而不是 type="password"：WKWebView 的原生
            大写锁定指示器由系统直接画在密码框上（CSS 伪元素隐藏只在 Chrome
-           里有效，真机原样画出一根拉长的 ⇪，2026-10-10）。改成文本框后指示器
+           里有效，WKWebView 里原样画出一根拉长的 ⇪）。改成文本框后指示器
            失去挂点，掩码由 .pw-mask（-webkit-text-security）接管。自绘大写
-           锁定提示试过四稿（提示行 / 框内图标 / 长按分辨）全部不成立 —— mac
-           短按 CapsLock 是输入法切换、状态又无从查询（2026-10-10 定案撤掉），
+           锁定提示不成立 —— mac 短按 CapsLock 是输入法切换、状态又无从查询，
            交给 macOS 系统的光标处提示。 -->
       <input class="inp pw-mask" type="text" id="lock-pw" placeholder="输入主密码" aria-label="主密码" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
@@ -270,7 +269,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true"><use href="#ic-x"/></svg>
             </button>
           </div>
-          <!-- 页级副标题已撤（2026-10-19 用户定）：这里原先挂着「换 KDF 档位与
+          <!-- 页级副标题已撤：这里原先挂着「换 KDF 档位与
                改主密码会重建整个库」—— 那是「安全」组里两个动作的后果，挂在
                「设置」下面等于给整页安了一条只对一个分组成立的说明。后果本来
                就写在各自的弹窗里（KDF 换档、修改主密码），页头不再重复。 -->
@@ -310,7 +309,7 @@
           <div class="srow">
             <!-- KDF 换档是危险操作（整个库重新加密一遍），不做成常驻选择器 ——
                  那样设置页会留一个「选了但没生效」的中间态，还得靠取消时把选择拨回去。
-                 2026-10-18 用户定：与「修改主密码」同一形态，行尾一颗动作按钮，档位在弹窗里选。
+                 形态与「修改主密码」一致：行尾一颗动作按钮，档位在弹窗里选。
                  档位选项在弹窗里（`.seg`），来源是 kdf.ts 的 PRESET_NAMES —— 这里不另挂
                  一份副本，两份清单漂了没人知道。 -->
             <div class="srow-k"><b>KDF 强度档位</b><span id="set-kdf-current">读取中…</span></div>

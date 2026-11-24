@@ -5,8 +5,7 @@
   "type": "module",
   "description": "M0 技术验证：kdbxweb + Argon2id 读写 .kdbx 往返，验收 G1/G2/G3",
   "scripts": {
-    "roundtrip": "node roundtrip.mjs",
-    "verify": "node verify-format.mjs"
+    "roundtrip": "node roundtrip.mjs"
   },
   "dependencies": {
     "hash-wasm": "^4.12.0",

@@ -69,7 +69,7 @@ export class SettingsView {
     private clipClearEl = must<HTMLSelectElement>('#set-clipclear');
     /** 换 KDF 档位只有一颗「更改…」按钮 —— 与「修改主密码」「重命名…」同一形态。
      *  这一行原先是一个下拉框加一颗「应用」并排，页面上别处没有这种写法，
-     *  看着像个没做完的表单（2026-10-18 用户报）。换档要重建整个库，
+     *  看着像个没做完的表单。换档要重建整个库，
      *  本来就该走「点开弹窗 → 选档 + 验密码 → 确认」这一趟。 */
     private kdfChangeBtn = must<HTMLButtonElement>('#set-kdf-change');
     private kdfCurrentEl = must('#set-kdf-current');
@@ -505,7 +505,7 @@ export class SettingsView {
         this.revealBtn.addEventListener('click', () => void this.reveal());
         // 「切换密码库」只做一件事：换一份库来打开。这里原先按「库在不在默认位置」
         // 分叉出一个「更改位置…」菜单 —— 那个名字说的是移动文件，摊开的却是
-        // 「打开其他库 / 用默认位置」，两件事被一个词盖住（2026-10-19 用户报）。
+        // 「打开其他库 / 用默认位置」，两件事被一个词盖住。
         // 移动现在有自己的行，这个按钮就只剩「打开⋯」。
         this.openOtherBtn.addEventListener('click', () => void this.openOther());
         this.moveBtn.addEventListener('click', () => void this.moveVault());

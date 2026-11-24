@@ -456,10 +456,9 @@ store.subscribe((status) => {
     saveFlagEl.className = 'save-flag';
 
     // 保存状态收敛成底栏的一枚图标（库名右侧）：saving→save / saved→save-check /
-    // error→save-off。原先的浮层气泡与编辑保存时弹的 Toast 是两处 tooltip，
-    // 同屏抢视觉（2026-10-09 用户拍板收成图标）。图标是环境反馈，在原位变化、
-    // 不弹层；悬停语义走原生 title。保存失败仍会弹一条带详情的 Toast ——
-    // 失败原因（status.error）只有那一次知道，分工与气泡时代一致。
+    // error→save-off —— 浮层气泡与编辑保存时的 Toast 是两处 tooltip，同屏抢视觉。
+    // 图标是环境反馈，在原位变化、不弹层；悬停语义走原生 title。保存失败仍会
+    // 弹一条带详情的 Toast —— 失败原因（status.error）只有那一次知道。
     switch (status.saveState) {
         case 'saving':
             saveFlagEl.innerHTML = icons.save();

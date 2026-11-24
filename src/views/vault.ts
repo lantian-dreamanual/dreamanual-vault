@@ -297,7 +297,7 @@ export class VaultView {
             `<div class="detail-body">` +
             rowValue(FIELD_USER, entry.userName) +
             // 密码行只有显示/复制两个动作。**不放「生成」**：详情页的每个按钮都是
-            // 即时生效、没有取消，误点一次就把真密码换掉（2026-10-10 用户拍板撤除）。
+            // 即时生效、没有取消，误点一次就把真密码换掉。
             // 生成在编辑器里做 —— 那里点「取消」能整体放弃，误点有兜底。
             `<div class="row is-copyable" tabindex="0" data-field="${FIELD_PASSWORD}">` +
             `<div class="row-k">${FIELD_PASSWORD}</div>` +

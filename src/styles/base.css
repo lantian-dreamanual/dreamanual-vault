@@ -202,7 +202,7 @@ svg {
 
 /* 聚焦只把边框转强调色，底色不动（设计系统第八节，与另两个 app 同一取法）。
    取浅档 --accent-2 而不是 --accent-line：line 是 800 深档，压 panel-2/3 底
-   辨识度不够（2026-10-09 用户反馈）；accent-2 与 base.css 的键盘焦点环同色，
+   辨识度不够；accent-2 与 base.css 的键盘焦点环同色，
    「聚焦长什么样」全应用只有一个答案。
    环不在这里画 —— 全应用共用 base.css 顶部那条 `:focus-visible` 规则，
    就地再写一份只会让两边迟早对不上。 */
@@ -212,7 +212,7 @@ svg {
 
 /* 掩码输入统一走 CSS（2026-10-10）：WKWebView 的原生大写锁定指示器由系统
    直接画在 type="password" 输入框上，::-webkit-caps-lock-indicator 那套隐藏
-   只在 Blink（Chrome）里有效，真机测试原样画了出来 —— 按原生尺寸嵌进自定义
+   只在 Blink（Chrome）里有效，WKWebView 里原样画了出来 —— 按原生尺寸嵌进自定义
    高的输入框，被衬成一根拉长的胶囊。根治 = 所有掩码输入框一律 type="text" +
    这个类（-webkit-text-security），指示器随之失去挂点；眼睛的明文切换也改成
    摘 / 戴这个类（editor.ts / confirm.ts）。
@@ -256,7 +256,7 @@ textarea.inp {
     line-height: 1.6;
 }
 
-/* 下拉框自绘箭头（2026-10-18 用户报「看着不像下拉框」）：`.inp` 全局
+/* 下拉框自绘箭头：`.inp` 全局
    `appearance: none` 剥掉了原生箭头，这里画回来 —— 14×14 的 chevron-down，
    data URI 里写不了 currentColor，取 --ink-3 的字面值（URI 里是 %23a1a1a1）。
    旧版是两个 5px 渐变三角、纵向 17px 按 38 高的表单输入框调的，进了 32 高的
