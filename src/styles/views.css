@@ -890,8 +890,12 @@ mark {
     letter-spacing: -0.015em;
 }
 
-.settings-group {
-    margin-bottom: var(--sp-24);
+/* 四组设置放进一个纵向容器：组间距由容器 gap 给（组各带 margin-bottom 时
+   最后一组会在底部多压 24px，叠进 .settings-body 的 40px 里）。 */
+.settings-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-24);
 }
 
 .settings-group > h2 {
@@ -1466,12 +1470,3 @@ select.srow-ctl {
     margin-bottom: var(--sp-10);
 }
 
-#lock-create .hint {
-    margin-top: var(--sp-2);
-}
-
-/* 强度条紧贴上面的密码框。默认的 margin-top: 7px 叠在 .field 的 gap 上，
-   会多出一截空档。 */
-#lock-create .field .meter {
-    margin-top: 0;
-}

@@ -273,7 +273,6 @@ select.inp {
 .hint {
     font-size: var(--fs-12);
     color: var(--ink-3);
-    margin-top: var(--sp-4);
     line-height: 1.6;
 }
 
@@ -446,12 +445,12 @@ select.inp {
 /* 弹窗内的提示条（第八节「提示条」的卡片式，2026-10-19「移动库文件」弹窗首批）。
    圆角取 r-10 —— 第七节把「行内提示条」定在这一档（不是控件档 r-8）；
    底与字取语义族 -soft / -ink。info 一档在 panel-2 卡面上没有族色可用，
-   按「卡内抬一档」取 panel-3，与卡内输入件同一档。 */
+   按「卡内抬一档」取 panel-3，与卡内输入件同一档。
+   外边距一律不挂在自己身上：与上下块的间距由所在容器（.mv-body 的 gap）管。 */
 .strip {
     display: flex;
     align-items: flex-start;
     gap: var(--sp-8);
-    margin-top: var(--sp-12);
     padding: var(--sp-10) var(--sp-12);
     border: 1px solid transparent;
     border-radius: var(--r-10);
@@ -488,11 +487,6 @@ select.inp {
     color: var(--danger-ink);
 }
 
-/* 正文第一块就是提示条时（失败态），上面那 12px 会顶出一道空 */
-.modal-body > .strip:first-child {
-    margin-top: 0;
-}
-
 /* 弹窗标题栏的关闭按钮在执行中藏起来 —— 那几秒不给出口，
    `display: none` 会让图标消失后标题仍在原位，用不可见 + 不可点更稳。 */
 .icon-btn.is-off {
@@ -502,15 +496,34 @@ select.inp {
 
 /* ---------- 移动库文件弹窗 ---------- */
 
+/* 选择屏的三段：定位块（当前位置 + 目标）→ 提示条组 → 脚注。块间间距由
+   `.mv-body` 的 gap 给；定位块内部两对「标签 + 内容」间距 6，两对之间 14。
+   子块不再自带外边距，失败态只有一条提示条时也不会顶出首项空隙。 */
+.mv-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-12);
+}
+
+.mv-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-14);
+}
+
+.mv-pair {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+}
+
 .mv-lbl {
-    margin-bottom: var(--sp-6);
     font-size: var(--fs-12);
     font-weight: 500;
     color: var(--ink-2);
 }
 
 .mv-path {
-    margin-bottom: var(--sp-14);
     font-family: "SF Mono", ui-monospace, Menlo, monospace;
     font-size: var(--fs-11);
     line-height: 1.6;
@@ -541,7 +554,6 @@ select.inp {
 }
 
 .mv-note {
-    margin-top: var(--sp-12);
     font-size: var(--fs-12);
     line-height: 1.65;
     color: var(--ink-3);
@@ -628,7 +640,6 @@ select.inp {
     height: 3px;
     background: var(--panel-3);
     border-radius: 3px;
-    margin-top: var(--sp-6);
     overflow: hidden;
 }
 

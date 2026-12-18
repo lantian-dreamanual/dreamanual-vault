@@ -99,7 +99,7 @@ export function moveVaultDialog(options: MoveDialogOptions): Promise<MoveOutcome
             `<div class="modal" style="max-width:440px">` +
             `<div class="modal-head"><h2>移动库文件</h2>` +
             `<button class="icon-btn" type="button" data-role="close" title="关闭" aria-label="关闭">${icons.close()}</button></div>` +
-            `<div class="modal-body" data-role="body"></div>` +
+            `<div class="modal-body mv-body" data-role="body"></div>` +
             `<div class="modal-foot" data-role="foot">` +
             `<button class="btn btn-gho" data-role="cancel">取消</button>` +
             `<button class="btn btn-pri" data-role="ok" disabled>移动</button>` +
@@ -136,12 +136,18 @@ export function moveVaultDialog(options: MoveDialogOptions): Promise<MoveOutcome
             }
 
             body.innerHTML =
+                `<div class="mv-pick">` +
+                `<div class="mv-pair">` +
                 `<div class="mv-lbl">当前位置</div>` +
                 `<div class="mv-path">${escapeHtml(source)}</div>` +
+                `</div>` +
+                `<div class="mv-pair">` +
                 `<div class="mv-lbl">移到</div>` +
                 `<div class="mv-target">` +
                 `<button class="btn btn-gho" type="button" data-role="pick">${picked ? '重新选择' : '选择文件夹'}</button>` +
                 `<span class="mv-val${picked ? '' : ' is-empty'}">${picked ? escapeHtml(target!) : '尚未选择'}</span>` +
+                `</div>` +
+                `</div>` +
                 `</div>` +
                 (blocked ? strip('danger', blockStrip(check!)) : notes.join('')) +
                 `<p class="mv-note">${moveNote(fileName, versions)}</p>`;
