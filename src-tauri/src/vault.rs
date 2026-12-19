@@ -435,7 +435,7 @@ fn rollback(moved: &mut Vec<(PathBuf, PathBuf)>, error: String) -> String {
     if stuck.is_empty() {
         error
     } else {
-        format!("{error}；{} 退回原处失败", stuck.join("、"))
+        format!("{error}；{} 需手动移回", stuck.join("、"))
     }
 }
 
