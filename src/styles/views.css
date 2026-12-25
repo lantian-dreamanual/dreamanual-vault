@@ -928,6 +928,23 @@ mark {
     border-radius: 0 0 var(--r-8) var(--r-8);
 }
 
+/* 组内二级从属：父行与同级设置行共用 .srow，子项只缩进内容，
+   在父行文字左缘加一条发丝表达层级；整行卡片边框与圆角仍连续排列 */
+.srow.srow-sub {
+    position: relative;
+    padding-left: calc(var(--sp-14) + var(--sp-20));
+}
+
+.srow.srow-sub::before {
+    content: "";
+    position: absolute;
+    left: var(--sp-14);
+    top: 0;
+    bottom: 0;
+    width: var(--lw-base);
+    background: var(--line-2);
+}
+
 /* 官网行 2026-10-18 换成整行热区（.srow-hit，见 .srow-link），域名全文收进
    title 提示 —— 原先那串网址是整行最长的元素，撤掉了 .srow-url。 */
 

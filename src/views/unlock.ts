@@ -20,7 +20,7 @@ import {
     vaultDefaultPath
 } from '../host';
 import type { PresetName } from '../vault/kdf';
-import { samePath, type VaultStore } from '../vault/store';
+import { type VaultStore } from '../vault/store';
 import { passwordScore, weaknessOf } from '../ui/password';
 
 export class UnlockView {
@@ -48,14 +48,12 @@ export class UnlockView {
     private newBar = must('#new-bar');
     private newLoc = must('#new-loc');
     private newLocPick = must<HTMLButtonElement>('#new-loc-pick');
-    private newLocHint = must('#new-loc-hint');
 
     /** 建库要落到哪个文件。**由用户看得见、可改**，不再从「当前库位置」推断 ——
      *  后者是配置优先的，换过一次库之后建库会落到上一次打开的那个库里。
      *  进建库卡片时定一次，之后由 `#new-loc-pick` 改。 */
     private createPath = '';
     /** 应用数据目录下的默认位置。用来判断落点是不是「默认那个」。 */
-    private defaultPath = '';
 
     private busy = false;
     /** `notice()` 记下的一句话，由 `prepare()` 在渲染完之后写到当前卡片上 */
@@ -141,7 +139,7 @@ export class UnlockView {
         try {
             picked = await pickVaultFile();
         } catch (err) {
-            this.message(this.openMsg, `打开文件选择器失败：${errorText(err)}`);
+            this.message(this.openMsg, `选择文件失败：${errorText(err)}`);
             return;
         }
         if (!picked) return; // 用户取消
@@ -202,7 +200,7 @@ export class UnlockView {
         try {
             picked = await pickNewVaultPath(this.createPath || (await vaultDefaultPath()));
         } catch (err) {
-            this.message(this.newMsg, `打开文件选择器失败：${errorText(err)}`);
+            this.message(this.newMsg, `选择文件失败：${errorText(err)}`);
             return;
         }
         if (!picked) return; // 用户取消，落点保持原样
@@ -216,12 +214,6 @@ export class UnlockView {
     private renderCreateLocation(): void {
         this.newLoc.textContent = this.createPath || '—';
         this.newLoc.title = this.createPath;
-        // 只有「用户改过位置、且改到的不是默认那个」才占提示行。
-        // 上面的路径已经说了库落在哪，默认时再解释一句只是占高度。
-        const custom =
-            !!this.createPath && !!this.defaultPath && !samePath(this.createPath, this.defaultPath);
-        this.newLocHint.textContent = custom ? '库文件会直接落在你选的这个位置，只保存在本机' : '';
-        this.newLocHint.classList.toggle('hidden', !custom);
     }
 
     // ---------------------------------------------------------------- 在访达中显示
@@ -235,7 +227,7 @@ export class UnlockView {
         try {
             await revealInFinder(path);
         } catch (err) {
-            this.message(this.openMsg, `无法在访达中显示：${errorText(err)}`);
+            this.message(this.openMsg, `在访达中显示失败：${errorText(err)}`);
         }
     }
 
@@ -246,7 +238,7 @@ export class UnlockView {
 
         const weak = weaknessOf(this.newPw.value);
         // 默认文案与 index.html 里 #new-pw-hint 的初始值同一句，改一处要改两处
-        this.newHint.textContent = this.newPw.value && weak ? weak : '至少 12 位，用一句你记得住的话';
+        this.newHint.textContent = this.newPw.value && weak ? weak : '至少 12 位';
         this.newHint.classList.toggle('warn', Boolean(this.newPw.value) && Boolean(weak));
     }
 
@@ -307,7 +299,7 @@ export class UnlockView {
 
         if (!IN_TAURI) {
             // 浏览器预览没有宿主，走内存数据。这条分支只为调界面存在。
-            this.pathHint.textContent = '浏览器预览，数据不落盘';
+            this.pathHint.textContent = '浏览器预览';
             this.showCreate(false);
             this.openPw.value = 'preview';
             this.message(this.openMsg, '预览模式：直接解锁');
@@ -316,7 +308,6 @@ export class UnlockView {
         }
 
         try {
-            this.defaultPath = await vaultDefaultPath();
             const info = await this.store.probe();
             this.hasVault = info.exists;
             // 这一行只留路径末两段（`shortPath`）：完整路径塞进卡片会折成两行，
@@ -420,7 +411,7 @@ export class UnlockView {
         if (weak) {
             const go = await confirmDialog({
                 title: '主密码偏弱',
-                body: `${weak}。\n\n主密码丢失后没有找回途径，请确认你记得住这一串。`,
+                body: `${weak}。\n\n主密码丢失后没有找回途径。`,
                 confirmText: '仍然使用',
                 danger: true
             });

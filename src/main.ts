@@ -242,10 +242,10 @@ async function editGroup(from: string): Promise<void> {
         if (renamed) vault.selectGroup(final);
         vault.refresh();
 
-        if (renamed && recolored) toast(`已更新分类“${final}”`, 'ok');
-        else if (renamed) toast(`已重命名为“${final}”`, 'ok');
-        else if (draft.color) toast('已设置颜色', 'ok');
-        else toast('已改回自动色', 'ok');
+        if (renamed && recolored) toast(`分类“${final}”已更新`, 'ok');
+        else if (renamed) toast(`分类“${final}”已重命名`, 'ok');
+        else if (draft.color) toast(`分类“${final}”已设置颜色`, 'ok');
+        else toast(`分类“${final}”已恢复自动色`, 'ok');
     } catch (err) {
         toast(errorText(err), 'err', 2600);
     }
@@ -983,7 +983,7 @@ async function enterDevUnlocked(flags: string[]): Promise<void> {
         }
     }
 
-    store.attach(new MemorySession(), '内存预览（数据不落盘）');
+    store.attach(new MemorySession(), '内存预览');
     enterApp();
 }
 

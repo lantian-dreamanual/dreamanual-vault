@@ -240,9 +240,8 @@ export class VaultView {
     private renderDetail(): void {
         const entry = this.selected();
         if (!entry) {
-            // 搜索结果里有条目、只是没选中时，「换个搜索词」是把人往错方向带：
-            // 这里只说他能做什么，搜索无结果的那句话由左侧列表自己说。
-            this.detailEl.innerHTML = `<div class="detail-empty">选一条查看详情<br>或按 ⌘N 新建</div>`;
+            // 列表为空时左侧已有对应空态，详情区留空
+            this.detailEl.innerHTML = '<div class="detail-empty"></div>';
             return;
         }
 
@@ -304,7 +303,9 @@ export class VaultView {
             `<div class="row-v${pwClass}${swap}">${highlight(pwText, this.query)}</div>` +
             `<div class="row-acts">` +
             `<button class="icon-btn${eyeCls}" data-act="reveal" title="显示 / 隐藏">${eye}</button>` +
-            `<button class="icon-btn" data-copy="${escapeAttr(entry.password)}" title="复制${FIELD_PASSWORD}">${icons.copy()}</button>` +
+            (entry.password.trim()
+                ? `<button class="icon-btn" data-copy="${escapeAttr(entry.password)}" title="复制${FIELD_PASSWORD}">${icons.copy()}</button>`
+                : '') +
             `</div></div>` +
             rowValue(FIELD_URL, entry.url, { mono: true, openable: true }) +
             `<div class="block"><div class="block-k">备注</div>` +
@@ -414,13 +415,20 @@ export class VaultView {
 
             this.selectItem(entry.id);
 
-            contextMenu({ x: ev.clientX, y: ev.clientY }, [
-                { label: '编辑', onPick: () => this.hooks.onEditEntry(entry) },
-                { label: `复制${FIELD_PASSWORD}`, onPick: () => void this.copy(entry.password) },
-                { label: `复制${FIELD_USER}`, onPick: () => void this.copy(entry.userName) },
-                { label: '复制备注', onPick: () => void this.copy(entry.notes) },
-                { label: '删除', danger: true, onPick: () => this.hooks.onDeleteEntry(entry) }
-            ]);
+            const items: MenuItem[] = [
+                { label: '编辑', onPick: () => this.hooks.onEditEntry(entry) }
+            ];
+            if (entry.password.trim()) {
+                items.push({ label: `复制${FIELD_PASSWORD}`, onPick: () => void this.copy(entry.password) });
+            }
+            if (entry.userName.trim()) {
+                items.push({ label: `复制${FIELD_USER}`, onPick: () => void this.copy(entry.userName) });
+            }
+            if (entry.notes.trim()) {
+                items.push({ label: '复制备注', onPick: () => void this.copy(entry.notes) });
+            }
+            items.push({ label: '删除', danger: true, onPick: () => this.hooks.onDeleteEntry(entry) });
+            contextMenu({ x: ev.clientX, y: ev.clientY }, items);
         });
 
         this.detailEl.addEventListener('click', (ev) => {
@@ -540,10 +548,7 @@ export class VaultView {
     }
 
     private async copy(value: string): Promise<void> {
-        if (!value.trim()) {
-            toast('这一项没有内容可复制', 'err');
-            return;
-        }
+        if (!value.trim()) return;
         try {
             await navigator.clipboard.writeText(value);
         } catch {
@@ -560,7 +565,7 @@ export class VaultView {
         // 计时没起来不该让提示变成「复制失败」：东西已经复制上了，那是另一件事。
         try {
             const st = await clipboardArm();
-            toast(st.seconds > 0 ? `已复制，${st.seconds} 秒后自动清空` : '已复制', 'ok');
+            toast(st.seconds > 0 ? `已复制，${st.seconds} 秒后清除剪贴板` : '已复制', 'ok');
         } catch (err) {
             reportError(`剪贴板计时未启动：${String(err)}`);
             toast('已复制', 'ok');
@@ -577,7 +582,7 @@ export class VaultView {
             await openEntryUrl(url);
         } catch (err) {
             console.error('[open-url]', err);
-            toast('无法打开链接，请检查地址', 'err');
+            toast('打开链接失败', 'err');
         }
     }
 

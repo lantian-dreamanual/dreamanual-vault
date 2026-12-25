@@ -770,7 +770,7 @@ export async function runAcceptance(
         await sleep(60);
     }
 
-    // ---- 「请我喝杯咖啡」那一行
+    // ---- 「赞赏」那一行
     //
     // 这一行是设置页里唯一的「支持作者」入口，靠咖啡图标 + 常亮的强调色文字
     // 让人一眼扫到。图标走的是 index.html 里的静态 `<use>`，所以 `spike/icons.mjs`
@@ -794,9 +794,9 @@ export async function runAcceptance(
 
     check(
         'A52',
-        '「请我喝杯咖啡」行：咖啡图标挂在文字前，图标与文字同为强调色',
+        '「赞赏」行：咖啡图标挂在文字前，图标与文字同为强调色',
         leadIcon === '#ic-coffee' &&
-            leadText?.textContent === '请我喝杯咖啡' &&
+            leadText?.textContent === '赞赏' &&
             textInk !== '' &&
             textInk === accent2 &&
             iconInk === accent2,
@@ -1223,10 +1223,10 @@ export async function runAcceptance(
 
         const mismatches: string[] = [];
         if (!sameSet(optionValues('set-autolock'), choices.autoLockMinutes.map(String))) {
-            mismatches.push('自动锁定');
+            mismatches.push('无操作锁定');
         }
         if (!sameSet(optionValues('set-clipclear'), choices.clipboardClearSeconds.map(String))) {
-            mismatches.push('剪贴板清除');
+            mismatches.push('剪贴板自动清除');
         }
         if (!sameSet(kdfOptions, choices.kdfPresets)) mismatches.push('KDF 档位');
         if (!keepOk) mismatches.push('历史版本上限');
@@ -1237,7 +1237,7 @@ export async function runAcceptance(
             mismatches.length === 0,
             mismatches.length
                 ? `对不上：${mismatches.join(' / ')}（改了界面没同步改 config.rs，或反过来）`
-                : `自动锁定 ${choices.autoLockMinutes.length} 档 · 剪贴板 ${choices.clipboardClearSeconds.length} 档 · KDF ${kdfOptions.length} 档 · 历史版本 ${keepValues.length} 档（${choices.keepVersionsMin}–${choices.keepVersionsMax}）`
+                : `无操作锁定 ${choices.autoLockMinutes.length} 档 · 剪贴板 ${choices.clipboardClearSeconds.length} 档 · KDF ${kdfOptions.length} 档 · 历史版本 ${keepValues.length} 档（${choices.keepVersionsMin}–${choices.keepVersionsMax}）`
         );
 
         // ---------------------------------------------------------------- 备份目录按钮
@@ -1332,19 +1332,15 @@ export async function runAcceptance(
             rowTitle('set-vault-path') === '文件位置' &&
             pathRowIsClean &&
             rowTitle('set-move') === '移动库文件' &&
+            !rowSub('set-move') &&
             document.querySelector('#set-move')?.textContent === '移动…' &&
             rowTitle('set-export') === '导出副本' &&
             !rowSub('set-export') &&
             rowTitle('set-open-other') === '切换密码库' &&
+            !rowSub('set-open-other') &&
             document.querySelector('#set-open-other')?.textContent === '切换…' &&
             pwIdx >= 0 &&
             pwIdx === kdfIdx - 1;
-
-        // 「移动库文件」的副标题要报出会一起走几份历史版本；读不到就不写这句
-        const currentPath = (await vaultInfo()).path;
-        const versionsHere = await vaultVersions(currentPath).catch(() => []);
-        const moveSubOk =
-            versionsHere.length === 0 || rowSub('set-move') === `同目录的 ${versionsHere.length} 份历史版本一起移动`;
 
         const staleCopy = Array.from(document.querySelectorAll('.settings-body *')).some((el) =>
             (el.textContent ?? '').includes('更改位置')
@@ -1353,12 +1349,10 @@ export async function runAcceptance(
         check(
             'B13',
             '库文件区分成五行、旧文案「更改位置」已撤',
-            structureOk && moveSubOk && !staleCopy,
+            structureOk && !staleCopy,
             !structureOk
                 ? `分组：${groups.join(' / ')} · 位置行按钮 ${pathRowButtons.length} 个 · 安全组：${securityTitles.join(' / ')}`
-                : staleCopy
-                  ? '页面上还有「更改位置」'
-                  : `移动库文件副标题「${rowSub('set-move')}」· 历史版本 ${versionsHere.length} 份`
+                : '页面上还有「更改位置」'
         );
 
         // ---------------------------------------------------------------- 真的搬一次
@@ -1493,7 +1487,7 @@ export async function runAcceptance(
         const restored = await lockStatus();
         check(
             'C2',
-            '改「自动锁定」立刻作用到计时上，不必等下次解锁',
+            '改「无操作锁定」立刻作用到计时上，不必等下次解锁',
             narrowed.idleSeconds === 60 && restored.idleSeconds === threshold,
             `收紧到 ${narrowed.idleSeconds}s · 还原到 ${restored.idleSeconds}s`
         );

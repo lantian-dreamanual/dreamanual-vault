@@ -86,7 +86,7 @@ export function promptDialog(options: PromptOptions): Promise<string | null> {
         label = '',
         value = '',
         placeholder = '',
-        confirmText = '确定',
+        confirmText = '确认',
         danger = false,
         validate
     } = options;
@@ -210,7 +210,7 @@ export interface SecretDialogOptions {
  * 交回调用方，真正可不可用由调用方去验（旧密码对不对只有解锁一次才知道）。
  */
 export function secretDialog(options: SecretDialogOptions): Promise<Record<string, string> | null> {
-    const { title, body = '', segments = [], fields, confirmText = '确定', validateAll } = options;
+    const { title, body = '', segments = [], fields, confirmText = '确认', validateAll } = options;
 
     return new Promise<Record<string, string> | null>((resolve) => {
         const mask = document.createElement('div');

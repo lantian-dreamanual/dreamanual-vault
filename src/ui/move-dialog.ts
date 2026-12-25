@@ -47,7 +47,7 @@ function blockStrip(check: MoveCheck): string {
         case 'readonly':
             return `这个文件夹不能写入。请选择其他文件夹。`;
         default:
-            return `这个文件夹不能用来放库文件。请选择其他文件夹。`;
+            return `此文件夹不可用于保存库文件。请选择其他文件夹。`;
     }
 }
 
@@ -83,7 +83,7 @@ function failureText(raw: string): string {
             : '移动失败，请重试';
     // 回滚卡住时才有文件留在新位置，那时不能说「还在原位置」
     const where = raw.includes('没能退回原处')
-        ? '部分文件未能退回，请到访达中确认'
+        ? '部分文件退回失败，请到访达中确认'
         : '库文件还在原位置';
     return `${escapeHtml(why)}${where}`;
 }

@@ -60,7 +60,6 @@ export class SettingsView {
     private openOtherBtn = must<HTMLButtonElement>('#set-open-other');
     private revealBtn = must<HTMLButtonElement>('#set-reveal');
     private moveBtn = must<HTMLButtonElement>('#set-move');
-    private moveSubEl = must('#set-move-sub');
     private exportBtn = must<HTMLButtonElement>('#set-export');
     private vaultNameEl = must('#set-vault-name');
     private renameVaultBtn = must<HTMLButtonElement>('#set-rename-vault');
@@ -134,7 +133,6 @@ export class SettingsView {
         // 库路径与「能不能导出」都跟着会话状态走
         store.subscribe(() => {
             this.renderVaultPath();
-            void this.renderMoveHint();
             this.renderVaultName();
             this.exportBtn.disabled = !store.isOpen();
             this.syncKdf();
@@ -345,26 +343,6 @@ export class SettingsView {
         this.moveBtn.disabled = !status.exists || !status.path;
     }
 
-    /** 「移动库文件」那行的副标题：会一起走几份历史版本。
-     *
-     *  份数**现读磁盘**而不是记在内存里 —— 保存一次就会轮转出一份新的，
-     *  记一份之后它只会越来越旧，而这句话的作用正是「让你知道会搬走什么」。
-     *  读不到就不写这句（空副标题），不要猜一个数。 */
-    private async renderMoveHint(): Promise<void> {
-        const path = this.store.status().path;
-        if (!path || !IN_TAURI) {
-            this.moveSubEl.textContent = '';
-            return;
-        }
-        try {
-            const versions = await vaultVersions(path);
-            this.moveSubEl.textContent =
-                versions.length > 0 ? `同目录的 ${versions.length} 份历史版本一起移动` : '';
-        } catch {
-            this.moveSubEl.textContent = '';
-        }
-    }
-
     /** 库文件在 `~/Library/Application Support/` 下，而 Finder 默认隐藏 `~/Library`，
      *  所以「路径写在那儿」和「人能找到它」是两件事。 */
     private async reveal(): Promise<void> {
@@ -373,7 +351,7 @@ export class SettingsView {
         try {
             await revealInFinder(path);
         } catch (err) {
-            toast(`无法在访达中显示：${errorText(err)}`, 'err');
+            toast(`在访达中显示失败：${errorText(err)}`, 'err');
         }
     }
 
@@ -398,7 +376,7 @@ export class SettingsView {
             this.store.renameVault(name);
             toast(`库名已改为“${name}”`, 'ok');
         } catch (err) {
-            toast(`改库名失败：${errorText(err)}`, 'err', 3600);
+            toast(`重命名密码库失败：${errorText(err)}`, 'err', 3600);
         }
     }
 
@@ -441,7 +419,7 @@ export class SettingsView {
         this.backupPickBtn.textContent = st.configured ? '更改…' : '选择…';
 
         if (!st.configured) {
-            pill.textContent = '未启用';
+            pill.textContent = '备份未启用';
             pill.classList.add('warn');
             this.backupLastEl.textContent = '—';
             return;
@@ -449,7 +427,7 @@ export class SettingsView {
 
         if (st.lastError) {
             // 配好了但没在工作 —— 这是要人去查 NAS 的那一档
-            pill.textContent = st.stale ? '超过 24 小时未成功' : '上次备份失败';
+            pill.textContent = st.stale ? '备份超过 24 小时未成功' : '上次备份失败';
             pill.classList.add('bad');
             const last = st.lastAt ? friendlyTime(st.lastAt) : '从未成功';
             this.backupLastEl.textContent = `${last} ${st.lastError}`;
@@ -458,20 +436,20 @@ export class SettingsView {
 
         if (!st.lastAt) {
             // 刚配好还没触发过保存。这与「成功过但过期了」要分开说，
-            // 否则刚设完就被告知「超过 24 小时未成功」是在吓人
+            // 否则刚设完就被告知「备份超过 24 小时未成功」是在吓人
             pill.textContent = '等待首次备份';
-            this.backupLastEl.textContent = '保存或立即备份后开始';
+            this.backupLastEl.textContent = '保存或手动备份后开始';
             return;
         }
 
         if (st.stale) {
-            pill.textContent = '超过 24 小时未成功';
+            pill.textContent = '备份超过 24 小时未成功';
             pill.classList.add('bad');
             this.backupLastEl.textContent = friendlyTime(st.lastAt);
             return;
         }
 
-        pill.textContent = '正常';
+        pill.textContent = '备份正常';
         pill.classList.add('ok');
         this.backupLastEl.textContent = friendlyTime(st.lastAt);
     }
@@ -539,9 +517,8 @@ export class SettingsView {
 
         const extra = outcome.versions > 0 ? `，同目录的 ${outcome.versions} 份历史版本已一起移动` : '';
         toast(`已移动到 ${shortPath(outcome.path)}${extra}`, 'ok', 4600);
-        // 位置行与副标题跟着变；保存状态与备份状态没变，不必整块重读
+        // 位置行跟着变；保存状态与备份状态没变，不必整块重读
         this.renderVaultPath();
-        void this.renderMoveHint();
     }
 
     /** F1.3：换库。当前会话会断开，所以先讲清楚代价。 */
@@ -550,7 +527,7 @@ export class SettingsView {
         try {
             picked = await pickVaultFile();
         } catch (err) {
-            toast(`打开文件选择器失败：${errorText(err)}`, 'err', 3600);
+            toast(`选择文件失败：${errorText(err)}`, 'err', 3600);
             return;
         }
         if (!picked) return; // 用户取消
@@ -559,9 +536,7 @@ export class SettingsView {
         if (current && picked !== current) {
             const ok = await confirmDialog({
                 title: '切换密码库',
-                body:
-                    `将切换到：\n${picked}\n\n当前库会先保存，然后锁定。` +
-                    `以后要回到 ${shortPath(current)} 需要重新输入它的主密码。`,
+                body: `将切换到：\n${picked}\n\n以后要回到 ${shortPath(current)} 需要重新输入它的主密码。`,
                 confirmText: '切换'
             });
             if (!ok) return;
@@ -572,7 +547,7 @@ export class SettingsView {
             toast(`已切换到 ${shortPath(picked)}`, 'ok');
             this.host.onVaultSwitched();
         } catch (err) {
-            toast(`换库失败：${errorText(err)}`, 'err', 3600);
+            toast(`切换密码库失败：${errorText(err)}`, 'err', 3600);
         }
     }
 
@@ -580,7 +555,7 @@ export class SettingsView {
     private async useDefault(): Promise<void> {
         const ok = await confirmDialog({
             title: '切回默认位置',
-            body: '将切回默认位置。当前库会先保存，然后锁定。',
+            body: '将切回默认位置。',
             confirmText: '切换'
         });
         if (!ok) return;
@@ -623,7 +598,7 @@ export class SettingsView {
         try {
             target = await pickSavePath(exportFileName(this.store.vaultName));
         } catch (err) {
-            toast(`打开保存对话框失败：${errorText(err)}`, 'err', 3600);
+            toast(`保存失败：${errorText(err)}`, 'err', 3600);
             return;
         }
         if (!target) return; // 用户取消
@@ -643,7 +618,7 @@ export class SettingsView {
         this.backupNowBtn.addEventListener('click', () => void this.backupNow());
 
         this.backupAutoEl.addEventListener('change', () => {
-            void this.patch({ backupAuto: this.backupAutoEl.checked }, '保存“自动镜像”开关失败');
+            void this.patch({ backupAuto: this.backupAutoEl.checked }, '保存自动备份设置失败');
         });
 
         // 历史版本上限：预设档下拉（1/3/5/10/20/50）。原先是个数字框，
@@ -706,7 +681,7 @@ export class SettingsView {
         try {
             picked = await pickBackupDir();
         } catch (err) {
-            toast(`打开目录选择器失败：${errorText(err)}`, 'err', 3600);
+            toast(`选择文件夹失败：${errorText(err)}`, 'err', 3600);
             return;
         }
         if (!picked) return;
@@ -752,7 +727,7 @@ export class SettingsView {
         this.kdfChangeBtn.disabled = !open;
 
         if (!open) {
-            this.kdfCurrentEl.textContent = '库还没打开';
+            this.kdfCurrentEl.textContent = '—';
             return;
         }
 
@@ -832,7 +807,7 @@ export class SettingsView {
             fields: [
                 { id: 'old', label: '当前主密码' },
                 { id: 'next', label: '新主密码' },
-                { id: 'again', label: '再输一次新主密码' }
+                { id: 'again', label: '确认新主密码' }
             ],
             validateAll: (all) => (all.next === all.again ? null : '两次输入的新主密码不一致'),
             confirmText: '更改'
@@ -844,7 +819,7 @@ export class SettingsView {
         if (weak) {
             const ok = await confirmDialog({
                 title: '主密码偏弱',
-                body: `${weak}。\n\n主密码丢失后没有找回途径，请确认你记得住这一串。`,
+                body: `${weak}。\n\n主密码丢失后没有找回途径。`,
                 confirmText: '仍然使用',
                 danger: true
             });

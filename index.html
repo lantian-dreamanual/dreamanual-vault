@@ -133,9 +133,6 @@
         <span class="loc-text" id="new-loc">—</span>
         <button class="btn btn-gho btn-xs" id="new-loc-pick" type="button">选择…</button>
       </div>
-      <!-- 默认位置不写提示：上面那行路径已经说了库落在哪。位置被改到别处时
-           由 unlock.ts 填一句并显示 —— 那种情况才需要解释。 -->
-      <div class="hint hidden" id="new-loc-hint"></div>
     </div>
 
     <!-- 主密码与「再输一遍」并排。五个字段竖排会高过默认窗口，第一屏就够不到
@@ -147,13 +144,13 @@
           <input class="inp pw-mask" type="text" id="new-pw" aria-required="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
         </div>
         <div class="pw-col">
-          <label for="new-pw2">再输一次<span class="req" aria-hidden="true">*</span></label>
+          <label for="new-pw2">确认主密码<span class="req" aria-hidden="true">*</span></label>
           <input class="inp pw-mask" type="text" id="new-pw2" aria-required="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
         </div>
       </div>
       <div class="meter" id="new-pw-meter"><i></i></div>
       <!-- 这行有两个用途：空值时给方向，输入弱密码时被换掉。所以它得有默认文案。 -->
-      <div class="hint" id="new-pw-hint">至少 12 位，用一句你记得住的话</div>
+      <div class="hint" id="new-pw-hint">至少 12 位</div>
     </div>
 
     <div class="field">
@@ -163,7 +160,7 @@
         <option value="均衡" selected>均衡 约 0.86 秒</option>
         <option value="安全">安全 约 1.6 秒</option>
       </select>
-      <div class="hint">参数写进库文件，换档需要重建库</div>
+      <div class="hint">更换档位需重建密码库</div>
     </div>
 
     <div class="lock-msg" id="new-msg"></div>
@@ -279,7 +276,10 @@
         <section class="settings-group">
           <h2>安全</h2>
           <div class="srow">
-            <div class="srow-k"><b>自动锁定</b><span>超过这段时间没有操作就锁定</span></div>
+            <div class="srow-k"><b>应用自动锁定</b></div>
+          </div>
+          <div class="srow srow-sub">
+            <div class="srow-k"><b>无操作锁定</b><span>无操作达到所选时长后锁定</span></div>
             <select class="inp srow-ctl" id="set-autolock">
               <option value="1">1 分钟</option>
               <option value="5" selected>5 分钟</option>
@@ -288,12 +288,12 @@
               <option value="0">从不</option>
             </select>
           </div>
-          <div class="srow">
+          <div class="srow srow-sub">
             <div class="srow-k"><b>锁屏与休眠时锁定</b></div>
             <label class="switch"><input type="checkbox" id="set-lockonsleep" checked><i></i></label>
           </div>
           <div class="srow">
-            <div class="srow-k"><b>剪贴板清除</b><span>复制密码后自动清空剪贴板</span></div>
+            <div class="srow-k"><b>剪贴板自动清除</b><span>复制密码后自动清除剪贴板</span></div>
             <select class="inp srow-ctl" id="set-clipclear">
               <option value="15">15 秒</option>
               <option value="30" selected>30 秒</option>
@@ -325,7 +325,7 @@
             <button class="btn btn-gho srow-ctl" id="set-backup-pick">选择…</button>
           </div>
           <div class="srow">
-            <div class="srow-k"><b>保存后自动镜像</b><span>每次保存库文件后同步一份到备份目录</span></div>
+            <div class="srow-k"><b>保存后自动备份</b></div>
             <label class="switch"><input type="checkbox" id="set-backup-auto" checked><i></i></label>
           </div>
           <div class="srow">
@@ -333,8 +333,7 @@
             <span class="pill" id="set-backup-state">—</span>
           </div>
           <div class="srow">
-            <!-- 上面「保存后自动镜像」已解释过镜像是什么，按钮名也说了「立即」。 -->
-            <div class="srow-k"><b>立即备份</b></div>
+            <div class="srow-k"><b>手动备份</b></div>
             <button class="btn btn-gho srow-ctl" id="set-backup-now" disabled>立即备份</button>
           </div>
           <div class="srow">
@@ -369,10 +368,8 @@
             </div>
             <button class="btn btn-gho srow-ctl" id="set-reveal">在访达中显示</button>
           </div>
-          <!-- 移动是 2026-10-19 补上的动作：位置变了不必去访达里搬文件。
-               副标题只报「会一起走几份历史版本」，份数在 refresh 时现读。 -->
           <div class="srow">
-            <div class="srow-k"><b>移动库文件</b><span id="set-move-sub"></span></div>
+            <div class="srow-k"><b>移动库文件</b></div>
             <button class="btn btn-gho srow-ctl" id="set-move" disabled>移动…</button>
           </div>
           <div class="srow">
@@ -380,7 +377,7 @@
             <button class="btn btn-gho srow-ctl" id="set-export" disabled>导出…</button>
           </div>
           <div class="srow">
-            <div class="srow-k"><b>切换密码库</b><span>当前库会先保存并锁定</span></div>
+            <div class="srow-k"><b>切换密码库</b></div>
             <button class="btn btn-gho srow-ctl" id="set-open-other">切换…</button>
           </div>
         </section>
@@ -420,7 +417,7 @@
               <div class="srow-k">
                 <div class="srow-lead">
                   <svg class="srow-ic" width="14" height="14" viewBox="0 0 24 24" stroke-width="2.571" aria-hidden="true"><use href="#ic-coffee"/></svg>
-                  <b>请我喝杯咖啡</b>
+                  <b>赞赏</b>
                 </div>
               </div>
               <svg class="srow-chev" width="14" height="14" viewBox="0 0 24 24" stroke-width="2.571" aria-hidden="true"><use href="#ic-square-arrow-out-up-right"/></svg>
@@ -478,7 +475,6 @@
       <div class="field">
         <label for="f-notes">备注</label>
         <textarea class="inp" id="f-notes" placeholder="连接命令、注意事项、申请单号…"></textarea>
-        <div class="hint">备注支持多行，靠全文检索找回。</div>
       </div>
     </div>
     <div class="modal-foot">
